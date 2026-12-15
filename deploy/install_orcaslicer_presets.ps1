@@ -2,6 +2,7 @@
 $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $presetSrc = Join-Path $scriptDir "presets"
+if (-not (Test-Path $presetSrc)) { $presetSrc = Join-Path (Split-Path -Parent $scriptDir) "orcaslicer_presets" }
 $orcaRoot  = Join-Path $env:APPDATA "OrcaSlicer"
 $userRoot  = Join-Path $orcaRoot "user"
 
