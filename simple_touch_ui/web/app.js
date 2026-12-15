@@ -1611,6 +1611,7 @@ function renderWifi() {
         <div class="ind-card" style="padding:10px 16px;display:flex;align-items:center;gap:14px;min-width:0;flex:1;">
           <span style="font-size:16px;font-weight:800;color:#4ADE80;white-space:nowrap;">WiFi：${esc(curSsid)}</span>
           <span class="mono" style="font-size:15px;color:#CBD5E1;white-space:nowrap;">IP：${esc(curIp)}</span>
+          <span class="badge badge-green" style="margin-left:auto;white-space:nowrap;">● 自动连附近已知WiFi</span>
         </div>
         <button onclick="loadWifiList(true)" class="ind-btn-orange tab-btn" style="flex-shrink:0;">
           ${state.wifiLoading ? '扫描中...' : '↻ 重新扫描 WiFi'}

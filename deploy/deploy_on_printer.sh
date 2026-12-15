@@ -83,15 +83,26 @@ if [ "$DO_UI" -eq 1 ]; then
     echo "simple" > "$UI_DST/ui_mode"
 fi
 
-# 3. 关闭所有已保存 WiFi 的休眠省电模式（防断连）
-echo "[3/4] 关闭 NetworkManager WiFi 省电休眠..."
+# 3. 开启已保存 WiFi 无限自动重连并关闭省电休眠（防断连 + 附近自动连）
+echo "[3/4] 配置 NetworkManager WiFi 自动重连与防休眠..."
 if command -v nmcli >/dev/null 2>&1; then
     while IFS=: read -r name type; do
         if [ "$type" = "802-11-wireless" ] && [ -n "$name" ]; then
-            nmcli connection modify "$name" 802-11-wireless.powersave 2 2>/dev/null || true
-            echo "    已禁用 WiFi 休眠: $name"
+            sudo nmcli connection modify id "$name" connection.autoconnect yes connection.autoconnect-retries 0 802-11-wireless.powersave 2 2>/dev/null || \
+            nmcli connection modify id "$name" connection.autoconnect yes connection.autoconnect-retries 0 802-11-wireless.powersave 2 2>/dev/null || true
+            echo "    已开启自动重连 & 禁用休眠: $name"
         fi
     done < <(nmcli -t -f NAME,TYPE connection show 2>/dev/null || true)
+fi
+if [ -d /etc/polkit-1/localauthority/50-local.d ] || sudo mkdir -p /etc/polkit-1/localauthority/50-local.d 2>/dev/null; then
+    sudo tee /etc/polkit-1/localauthority/50-local.d/50-yhcx-networkmanager.pkla >/dev/null <<'PKLA' || true
+[Allow yhcx to manage NetworkManager]
+Identity=unix-user:yhcx
+Action=org.freedesktop.NetworkManager.*
+ResultAny=yes
+ResultInactive=yes
+ResultActive=yes
+PKLA
 fi
 
 # 4. 重启 Klipper 固件与触摸屏显示并验证

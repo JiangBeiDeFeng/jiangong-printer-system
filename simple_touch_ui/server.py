@@ -91,6 +91,7 @@ def get_sys_extra():
         "ssid": ssid,
         "hostname": socket.gethostname(),
         "mode": read_mode(),
+        "auto_wifi": _WIFI_AUTOCONNECT_STATE,
     }
 
 
@@ -163,53 +164,187 @@ def list_wifi_networks(rescan: bool = False):
     return {"ok": True, "networks": ordered, "sys": get_sys_extra()}
 
 
+_WIFI_LOCK = threading.Lock()
+_WIFI_AUTOCONNECT_STATE = {"enabled": True, "last_action": ""}
+
+
+def _get_saved_wifi_profiles():
+    """Return list of (profile_name, ssid) for all saved 802-11-wireless connections."""
+    profiles = []
+    try:
+        out = subprocess.check_output(
+            ["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"],
+            text=True, timeout=6
+        )
+        for line in out.splitlines():
+            parts = _split_nmcli(line)
+            if len(parts) >= 2 and parts[1] == "802-11-wireless" and parts[0]:
+                name = parts[0]
+                ssid = name
+                try:
+                    s = subprocess.check_output(
+                        ["nmcli", "-g", "802-11-wireless.ssid", "connection", "show", "id", name],
+                        text=True, timeout=4
+                    ).strip()
+                    if s:
+                        ssid = s
+                except Exception:
+                    pass
+                profiles.append((name, ssid))
+    except Exception:
+        pass
+    return profiles
+
+
+def _harden_wifi_profile(profile_name: str):
+    """Enable infinite autoconnect and disable WiFi power-save on a saved profile."""
+    try:
+        subprocess.run(
+            [
+                "nmcli", "connection", "modify", "id", profile_name,
+                "connection.autoconnect", "yes",
+                "connection.autoconnect-retries", "0",
+                "802-11-wireless.powersave", "2",
+            ],
+            capture_output=True, text=True, timeout=6
+        )
+    except Exception:
+        pass
+
+
+def _ensure_all_saved_wifi_autoconnect():
+    for name, _ in _get_saved_wifi_profiles():
+        _harden_wifi_profile(name)
+
+
+def _get_wlan0_state():
+    try:
+        out = subprocess.check_output(
+            ["nmcli", "-t", "-f", "DEVICE,STATE", "device"],
+            text=True, timeout=5
+        )
+        for line in out.splitlines():
+            parts = _split_nmcli(line)
+            if len(parts) >= 2 and parts[0] == "wlan0":
+                return parts[1].strip().lower()
+    except Exception:
+        pass
+    return "unknown"
+
+
+def wifi_autoconnect_once():
+    """If wlan0 is disconnected, scan nearby WiFi and auto-connect to the strongest saved profile."""
+    if not _WIFI_LOCK.acquire(blocking=False):
+        return
+    try:
+        st = _get_wlan0_state()
+        if st in ("connected", "connecting", "activating") or st.startswith("connecting"):
+            return
+        if st == "unavailable":
+            subprocess.run(["nmcli", "radio", "wifi", "on"], capture_output=True, text=True, timeout=5)
+            time.sleep(1.5)
+
+        profiles = _get_saved_wifi_profiles()
+        if not profiles:
+            return
+
+        # Map ssid -> profile_name (and also match profile_name directly)
+        ssid_to_profile = {}
+        for name, ssid in profiles:
+            ssid_to_profile[ssid] = name
+            ssid_to_profile.setdefault(name, name)
+
+        out = subprocess.check_output(
+            ["nmcli", "-t", "-f", "SSID,SIGNAL", "device", "wifi", "list", "--rescan", "yes"],
+            text=True, timeout=18
+        )
+        best = None  # (signal_int, ssid, profile_name)
+        for line in out.splitlines():
+            parts = _split_nmcli(line)
+            if len(parts) < 2:
+                continue
+            ssid = parts[0].strip()
+            if not ssid or ssid not in ssid_to_profile:
+                continue
+            try:
+                sig = int(parts[1].strip() or "0")
+            except ValueError:
+                sig = 0
+            if best is None or sig > best[0]:
+                best = (sig, ssid, ssid_to_profile[ssid])
+
+        if best is not None:
+            sig, ssid, prof = best
+            _harden_wifi_profile(prof)
+            res = subprocess.run(
+                ["nmcli", "connection", "up", "id", prof],
+                capture_output=True, text=True, timeout=25
+            )
+            if res.returncode == 0:
+                _WIFI_AUTOCONNECT_STATE["last_action"] = f"已自动连接 {ssid} ({sig}%)"
+            else:
+                _WIFI_AUTOCONNECT_STATE["last_action"] = f"尝试重连 {ssid} 失败"
+    except Exception:
+        pass
+    finally:
+        _WIFI_LOCK.release()
+
+
+def wifi_autoconnect_loop():
+    """Background watcher: automatically connects to nearby saved WiFi whenever disconnected."""
+    time.sleep(6)
+    _ensure_all_saved_wifi_autoconnect()
+    while True:
+        wifi_autoconnect_once()
+        time.sleep(20)
+
+
 def connect_wifi(ssid: str, password: str = "", use_saved: bool = False):
     ssid = (ssid or "").strip()
     if not ssid:
         return {"ok": False, "error": "WiFi 名称不能为空"}
 
-    try:
-        if use_saved:
-            res = subprocess.run(
-                ["nmcli", "connection", "up", "id", ssid],
-                capture_output=True, text=True, timeout=25
-            )
-        else:
-            # Remove stale profile with same SSID when re-entering password to avoid nmcli conflict
-            subprocess.run(["nmcli", "connection", "delete", "id", ssid], capture_output=True, text=True, timeout=6)
-            cmd = ["nmcli", "device", "wifi", "connect", ssid]
-            if password:
-                cmd += ["password", password]
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=28)
+    with _WIFI_LOCK:
+        try:
+            if use_saved:
+                res = subprocess.run(
+                    ["nmcli", "connection", "up", "id", ssid],
+                    capture_output=True, text=True, timeout=25
+                )
+            else:
+                # Remove stale profile with same SSID when re-entering password to avoid nmcli conflict
+                subprocess.run(["nmcli", "connection", "delete", "id", ssid], capture_output=True, text=True, timeout=6)
+                cmd = ["nmcli", "device", "wifi", "connect", ssid]
+                if password:
+                    cmd += ["password", password]
+                res = subprocess.run(cmd, capture_output=True, text=True, timeout=28)
 
-        if res.returncode != 0:
-            err = (res.stderr or res.stdout or "连接失败").strip()
-            return {"ok": False, "error": err}
+            if res.returncode != 0:
+                err = (res.stderr or res.stdout or "连接失败").strip()
+                return {"ok": False, "error": err}
 
-        # Automatically disable WiFi power-save on the newly connected profile
-        subprocess.run(
-            ["nmcli", "connection", "modify", ssid, "802-11-wireless.powersave", "2"],
-            capture_output=True, text=True, timeout=6
-        )
-        time.sleep(0.8)
-        return {"ok": True, "sys": get_sys_extra()}
-    except subprocess.TimeoutExpired:
-        return {"ok": False, "error": "连接超时，请检查密码或信号强度"}
-    except Exception as e:
-        return {"ok": False, "error": str(e)}
+            # Enable infinite auto-reconnect & disable WiFi power-save on the connected profile
+            _harden_wifi_profile(ssid)
+            time.sleep(0.8)
+            return {"ok": True, "sys": get_sys_extra()}
+        except subprocess.TimeoutExpired:
+            return {"ok": False, "error": "连接超时，请检查密码或信号强度"}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
 
 
 def forget_wifi(ssid: str):
     ssid = (ssid or "").strip()
     if not ssid:
         return {"ok": False, "error": "WiFi 名称不能为空"}
-    try:
-        res = subprocess.run(["nmcli", "connection", "delete", "id", ssid], capture_output=True, text=True, timeout=8)
-        if res.returncode != 0:
-            return {"ok": False, "error": (res.stderr or res.stdout or "删除失败").strip()}
-        return {"ok": True}
-    except Exception as e:
-        return {"ok": False, "error": str(e)}
+    with _WIFI_LOCK:
+        try:
+            res = subprocess.run(["nmcli", "connection", "delete", "id", ssid], capture_output=True, text=True, timeout=8)
+            if res.returncode != 0:
+                return {"ok": False, "error": (res.stderr or res.stdout or "删除失败").strip()}
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
 
 
 def trigger_ui_restart(target_mode: str):
@@ -337,6 +472,7 @@ class ReusableHTTPServer(ThreadingHTTPServer):
 def main():
     if not MODE_FILE.exists():
         write_mode("simple")
+    threading.Thread(target=wifi_autoconnect_loop, daemon=True).start()
     server = ReusableHTTPServer((HOST, PORT), TouchUIHandler)
     try:
         server.serve_forever()
