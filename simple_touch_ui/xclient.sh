@@ -29,6 +29,9 @@ WIN_H=${WIN_H:-600}
 
 exec /usr/bin/chromium \
     --kiosk \
+    --disable-gpu \
+    --disable-gpu-compositing \
+    --disable-gpu-rasterization \
     --user-data-dir="$PROFILE_DIR" \
     --window-position=0,0 \
     --window-size="${WIN_W},${WIN_H}" \
