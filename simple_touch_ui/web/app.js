@@ -854,17 +854,17 @@ async function adjustFanPct(delta) {
   if (state.modalType === 'tune') openModal('tune');
 }
 
-// Klipper 3x3 bed_mesh serpentine probe order (mesh_min 40,40 -> mesh_max 360,360)
+// Klipper 3x3 bed_mesh serpentine probe order (mesh_min 40,40 -> mesh_max 460,460 on 500x500 bed)
 const MESH_ORDER = [
   { r: 0, c: 0, x: 40,  y: 40,  label: '左前' },
-  { r: 0, c: 1, x: 200, y: 40,  label: '中前' },
-  { r: 0, c: 2, x: 360, y: 40,  label: '右前' },
-  { r: 1, c: 2, x: 360, y: 200, label: '右中' },
-  { r: 1, c: 1, x: 200, y: 200, label: '正中' },
-  { r: 1, c: 0, x: 40,  y: 200, label: '左中' },
-  { r: 2, c: 0, x: 40,  y: 360, label: '左后' },
-  { r: 2, c: 1, x: 200, y: 360, label: '中后' },
-  { r: 2, c: 2, x: 360, y: 360, label: '右后' },
+  { r: 0, c: 1, x: 250, y: 40,  label: '中前' },
+  { r: 0, c: 2, x: 460, y: 40,  label: '右前' },
+  { r: 1, c: 2, x: 460, y: 250, label: '右中' },
+  { r: 1, c: 1, x: 250, y: 250, label: '正中' },
+  { r: 1, c: 0, x: 40,  y: 250, label: '左中' },
+  { r: 2, c: 0, x: 40,  y: 460, label: '左后' },
+  { r: 2, c: 1, x: 250, y: 460, label: '中后' },
+  { r: 2, c: 2, x: 460, y: 460, label: '右后' },
 ];
 
 async function startManualMesh() {
@@ -1433,7 +1433,7 @@ function renderLevel() {
       <!-- Left: 3x3 Bed Mesh Preview -->
       <div class="ind-card" style="padding:18px;display:flex;flex-direction:column;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <span style="font-size:20px;font-weight:800;">9 点软找平网床 (400×400)</span>
+          <span style="font-size:20px;font-weight:800;">9 点软找平网床 (500×500)</span>
           <span class="badge ${mat ? 'badge-green' : 'badge-gray'}">${rangeText}</span>
         </div>
         <div class="mesh-grid-3x3">${gridCells}</div>

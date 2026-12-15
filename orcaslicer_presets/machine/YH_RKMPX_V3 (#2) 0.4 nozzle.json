@@ -62,9 +62,9 @@
     "print_host_webui": "http://192.168.137.244",
     "printable_area": [
         "0x0",
-        "400x0",
-        "400x400",
-        "0x400"
+        "500x0",
+        "500x500",
+        "0x500"
     ],
     "printable_height": "500",
     "printer_settings_id": "YH_RKMPX_V3 (#2) 0.4 nozzle",
