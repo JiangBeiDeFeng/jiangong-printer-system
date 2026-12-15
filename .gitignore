@@ -1,0 +1,19 @@
+# Runtime & caches
+__pycache__/
+*.pyc
+*.log
+chromium_profile/
+ui_mode
+
+# Secrets & keys (never commit credentials)
+.env
+*.pem
+*.key
+*id_rsa*
+*id_ed25519*
+.Xauthority
+*.cred
+
+# OS clutter
+.DS_Store
+Thumbs.db

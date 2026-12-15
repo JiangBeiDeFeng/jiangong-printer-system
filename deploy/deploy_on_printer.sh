@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# 建工打印机系统 (YH_RKMPX_V3) — 打印机上位机一键自动部署脚本
+# 适用环境：RK356x Debian 11 + Klipper v0.13 + Moonraker + KlipperScreen + Chromium
+# 用法：在打印机上位机（yhcx 用户）下执行：
+#   bash deploy/deploy_on_printer.sh
+# 可选参数：
+#   --ui-only       仅部署极简工业触摸屏 UI，不覆盖 printer.cfg
+#   --config-only   仅部署 Klipper 配置，不更改触摸屏 UI
+
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CFG_DST="/home/yhcx/printer_data/config"
+UI_DST="/home/yhcx/simple_touch_ui"
+KS_HOOK="/home/yhcx/KlipperScreen/scripts/launch_KlipperScreen.sh"
+TS="$(date +%Y%m%d_%H%M%S)"
+
+DO_CFG=1
+DO_UI=1
+for arg in "$@"; do
+    case "$arg" in
+        --ui-only) DO_CFG=0 ;;
+        --config-only) DO_UI=0 ;;
+    esac
+done
+
+echo "============================================================"
+echo " 建工打印机系统 (YH_RKMPX_V3) 自动部署脚本"
+echo " Repo: $REPO_DIR"
+echo "============================================================"
+
+# 1. 部署 Klipper 配置文件
+if [ "$DO_CFG" -eq 1 ]; then
+    echo "[1/4] 备份并部署 Klipper 配置到 $CFG_DST ..."
+    mkdir -p "$CFG_DST/backups_auto"
+    for f in printer.cfg YH_mini_12864_v3.cfg moonraker.conf; do
+        if [ -f "$CFG_DST/$f" ]; then
+            cp -a "$CFG_DST/$f" "$CFG_DST/backups_auto/${f}.${TS}.bak"
+        fi
+    done
+
+    cp "$REPO_DIR/klipper_config/printer.cfg" "$CFG_DST/printer.cfg"
+    cp "$REPO_DIR/klipper_config/YH_mini_12864_v3.cfg" "$CFG_DST/YH_mini_12864_v3.cfg"
+    sed -i 's/\r$//' "$CFG_DST/printer.cfg" "$CFG_DST/YH_mini_12864_v3.cfg"
+
+    # 自动检测当前主板的 /dev/serial/by-id 唯一串口（换主板也可自动适配）
+    DETECTED_SERIAL="$(ls /dev/serial/by-id/usb-Klipper_* 2>/dev/null | head -n 1 || true)"
+    if [ -n "$DETECTED_SERIAL" ]; then
+        echo "    检测到主板串口: $DETECTED_SERIAL"
+        sed -i "s|^serial:.*|serial: $DETECTED_SERIAL|" "$CFG_DST/YH_mini_12864_v3.cfg"
+    else
+        echo "    [警告] 未检测到 /dev/serial/by-id/usb-Klipper_*，保留配置中的默认串口路径"
+    fi
+fi
+
+# 2. 部署 1024x600 极简工业触摸屏 UI
+if [ "$DO_UI" -eq 1 ]; then
+    echo "[2/4] 部署 1024x600 极简工业触屏 UI 到 $UI_DST ..."
+    mkdir -p "$UI_DST/web"
+    cp "$REPO_DIR/simple_touch_ui/server.py" "$UI_DST/"
+    cp "$REPO_DIR/simple_touch_ui/xclient.sh" "$UI_DST/"
+    cp "$REPO_DIR/simple_touch_ui/switch_ui.sh" "$UI_DST/"
+    cp "$REPO_DIR/simple_touch_ui/web/"* "$UI_DST/web/"
+    cp "$REPO_DIR/simple_touch_ui/launch_KlipperScreen.sh" "$KS_HOOK"
+
+    sed -i 's/\r$//' \
+        "$UI_DST/server.py" \
+        "$UI_DST/xclient.sh" \
+        "$UI_DST/switch_ui.sh" \
+        "$KS_HOOK"
+    chmod +x \
+        "$UI_DST/server.py" \
+        "$UI_DST/xclient.sh" \
+        "$UI_DST/switch_ui.sh" \
+        "$KS_HOOK"
+    echo "simple" > "$UI_DST/ui_mode"
+fi
+
+# 3. 关闭所有已保存 WiFi 的休眠省电模式（防断连）
+echo "[3/4] 关闭 NetworkManager WiFi 省电休眠..."
+if command -v nmcli >/dev/null 2>&1; then
+    while IFS=: read -r name type; do
+        if [ "$type" = "802-11-wireless" ] && [ -n "$name" ]; then
+            nmcli connection modify "$name" 802-11-wireless.powersave 2 2>/dev/null || true
+            echo "    已禁用 WiFi 休眠: $name"
+        fi
+    done < <(nmcli -t -f NAME,TYPE connection show 2>/dev/null || true)
+fi
+
+# 4. 重启 Klipper 固件与触摸屏显示并验证
+echo "[4/4] 重载服务并验证运行状态..."
+if [ "$DO_CFG" -eq 1 ]; then
+    curl -sf -X POST "http://127.0.0.1:7125/printer/firmware_restart" >/dev/null || true
+    echo "    等待 Klipper 就绪..."
+    for i in $(seq 1 25); do
+        if curl -sf "http://127.0.0.1:7125/printer/info" | grep -q '"state": "ready"'; then
+            echo "    [OK] Klipper 状态: ready"
+            break
+        fi
+        sleep 0.5
+    done
+fi
+
+if [ "$DO_UI" -eq 1 ]; then
+    "$UI_DST/switch_ui.sh" simple
+    for i in $(seq 1 25); do
+        if curl -sf "http://localhost:8899/api/mode" | grep -q '"simple"'; then
+            echo "    [OK] 极简工业触屏服务 (8899) 已就绪"
+            break
+        fi
+        sleep 0.4
+    done
+fi
+
+echo "============================================================"
+echo " 部署完成！"
+echo " - 触摸屏界面：已自动切换为极简工业界面（设置中可随时切回原 KlipperScreen）"
+echo " - 局域网极简控制页：http://<打印机IP>:8899/"
+echo " - 建议下一步：执行 9 点网床找平，或运行 tools/drift_test.py 做换向零漂移验收。"
+echo "============================================================"
