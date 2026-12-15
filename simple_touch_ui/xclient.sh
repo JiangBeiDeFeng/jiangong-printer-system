@@ -20,11 +20,18 @@ if [ -f "$PROFILE_DIR/Default/Preferences" ]; then
     sed -i 's/"exited_cleanly":false/"exited_cleanly":true/g; s/"exit_type":"Crashed"/"exit_type":"Normal"/g' "$PROFILE_DIR/Default/Preferences" 2>/dev/null || true
 fi
 
+# Auto-detect display resolution (supports 1024x600, 1280x720, 1920x1080, etc.)
+RES=$(xrandr 2>/dev/null | awk '/\*/ {print $1; exit}')
+WIN_W=$(echo "$RES" | cut -dx -f1)
+WIN_H=$(echo "$RES" | cut -dx -f2)
+WIN_W=${WIN_W:-1024}
+WIN_H=${WIN_H:-600}
+
 exec /usr/bin/chromium \
     --kiosk \
     --user-data-dir="$PROFILE_DIR" \
     --window-position=0,0 \
-    --window-size=1024,600 \
+    --window-size="${WIN_W},${WIN_H}" \
     --force-device-scale-factor=1 \
     --no-first-run \
     --noerrdialogs \

@@ -4,13 +4,14 @@
     ],
     "compatible_printers": [
         "YH_RKMPX_V3 0.4 nozzle",
-        "MyKlipper 0.4 nozzle"
+        "MyKlipper 0.4 nozzle",
+        "YH_RKMPX_V3 (#2) 0.4 nozzle"
     ],
     "fan_max_speed": [
-        "100"
+        "55"
     ],
     "fan_min_speed": [
-        "80"
+        "40"
     ],
     "filament_settings_id": [
         "YH_RKMPX_V3 PLA (60C防翘)"

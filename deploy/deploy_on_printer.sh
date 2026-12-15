@@ -43,13 +43,20 @@ if [ "$DO_CFG" -eq 1 ]; then
     cp "$REPO_DIR/klipper_config/YH_mini_12864_v3.cfg" "$CFG_DST/YH_mini_12864_v3.cfg"
     sed -i 's/\r$//' "$CFG_DST/printer.cfg" "$CFG_DST/YH_mini_12864_v3.cfg"
 
-    # 自动检测当前主板的 /dev/serial/by-id 唯一串口（换主板也可自动适配）
-    DETECTED_SERIAL="$(ls /dev/serial/by-id/usb-Klipper_* 2>/dev/null | head -n 1 || true)"
-    if [ -n "$DETECTED_SERIAL" ]; then
-        echo "    检测到主板串口: $DETECTED_SERIAL"
-        sed -i "s|^serial:.*|serial: $DETECTED_SERIAL|" "$CFG_DST/YH_mini_12864_v3.cfg"
+    # 若原机使用 CANBUS（canbus_uuid），保留原 CANBUS 连接方式；否则自动识别 USB 串口 by-id
+    EXISTING_CAN="$(grep -E '^\s*canbus_uuid\s*:' "$CFG_DST/backups_auto/YH_mini_12864_v3.cfg.${TS}.bak" 2>/dev/null | head -n 1 || true)"
+    if [ -n "$EXISTING_CAN" ]; then
+        echo "    检测到原机使用 CANBUS 主板，自动保留: $EXISTING_CAN"
+        sed -i "s|^serial:.*|#serial: auto-disabled-for-canbus\n$EXISTING_CAN|" "$CFG_DST/YH_mini_12864_v3.cfg"
+        sed -i "s|^restart_method:.*|#restart_method: command|" "$CFG_DST/YH_mini_12864_v3.cfg"
     else
-        echo "    [警告] 未检测到 /dev/serial/by-id/usb-Klipper_*，保留配置中的默认串口路径"
+        DETECTED_SERIAL="$(ls /dev/serial/by-id/usb-Klipper_* 2>/dev/null | head -n 1 || true)"
+        if [ -n "$DETECTED_SERIAL" ]; then
+            echo "    检测到主板串口: $DETECTED_SERIAL"
+            sed -i "s|^serial:.*|serial: $DETECTED_SERIAL|" "$CFG_DST/YH_mini_12864_v3.cfg"
+        else
+            echo "    [警告] 未检测到 /dev/serial/by-id/usb-Klipper_*，保留配置中的默认串口路径"
+        fi
     fi
 fi
 

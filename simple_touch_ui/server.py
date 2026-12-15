@@ -38,14 +38,16 @@ def write_mode(mode: str) -> None:
 
 
 def get_usb_mounts():
-    """Return list of usb-sd* directories inside gcodes that are mounted or non-empty."""
+    """Return list of mounted USB directories inside gcodes (usb-sd* or labeled mountpoints)."""
     mounts = []
     if not GCODES_DIR.is_dir():
         return mounts
     for entry in sorted(GCODES_DIR.iterdir()):
-        if not entry.is_dir() or not entry.name.startswith("usb-"):
+        if not entry.is_dir() or entry.name.startswith("."):
             continue
         is_mount = os.path.ismount(str(entry))
+        if not is_mount and not entry.name.startswith("usb-"):
+            continue
         has_items = False
         try:
             for child in entry.iterdir():

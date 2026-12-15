@@ -24,8 +24,6 @@ body.kiosk-touch, body.kiosk-touch * {
 .app-root {
   width: 100vw;
   height: 100vh;
-  max-width: 1024px;
-  max-height: 600px;
   margin: 0 auto;
   background: #0F1216;
   display: flex;
