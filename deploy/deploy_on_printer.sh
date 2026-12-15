@@ -106,6 +106,14 @@ PKLA
 fi
 
 # 4. 重启 Klipper 固件与触摸屏显示并验证
+# 3b. 关闭打印机用不到、会空耗 CPU 的服务（声音服务 / 未接摄像头时的 crowsnest）
+echo "[3b] 屏蔽 pulseaudio，禁用未使用的 crowsnest..."
+sudo systemctl --global mask pulseaudio.service pulseaudio.socket 2>/dev/null || true
+mkdir -p "$HOME/.config/pulse" && echo "autospawn = no" > "$HOME/.config/pulse/client.conf"
+pkill -u "$(id -un)" -x pulseaudio 2>/dev/null || true
+if ! ls /dev/video* >/dev/null 2>&1; then
+    sudo systemctl disable --now crowsnest 2>/dev/null || true
+fi
 echo "[4/4] 重载服务并验证运行状态..."
 if [ "$DO_CFG" -eq 1 ]; then
     curl -sf -X POST "http://127.0.0.1:7125/printer/firmware_restart" >/dev/null || true
