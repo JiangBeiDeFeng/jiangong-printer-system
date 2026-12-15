@@ -1,42 +1,43 @@
 {
-    "close_fan_the_first_x_layers": [
-        "3"
-    ],
-    "compatible_printers": [
-        "YH_RKMPX_V3 0.4 nozzle",
-        "MyKlipper 0.4 nozzle",
-        "YH_RKMPX_V3 (#2) 0.4 nozzle"
-    ],
-    "fan_max_speed": [
-        "55"
-    ],
-    "fan_min_speed": [
-        "40"
-    ],
-    "filament_settings_id": [
-        "YH_RKMPX_V3 PLA (60C防翘)"
-    ],
-    "from": "User",
-    "hot_plate_temp": [
-        "60"
-    ],
-    "hot_plate_temp_initial_layer": [
-        "65"
-    ],
-    "inherits": "Generic PLA @System",
-    "is_custom_defined": "0",
-    "name": "YH_RKMPX_V3 PLA (60C防翘)",
-    "nozzle_temperature": [
-        "225"
-    ],
-    "nozzle_temperature_initial_layer": [
-        "225"
-    ],
-    "textured_plate_temp": [
-        "60"
-    ],
-    "textured_plate_temp_initial_layer": [
-        "65"
-    ],
-    "version": "2.4.0.9"
+    "close_fan_the_first_x_layers":  [
+                                         "3"
+                                     ],
+    "compatible_printers":  [
+                                "YH_RKMPX_V3 0.4 nozzle",
+                                "MyKlipper 0.4 nozzle",
+                                "YH_RKMPX_V3 (#2) 0.4 nozzle",
+                                "YH_RKMPX_V3 (#3) 0.4 nozzle"
+                            ],
+    "fan_max_speed":  [
+                          "55"
+                      ],
+    "fan_min_speed":  [
+                          "40"
+                      ],
+    "filament_settings_id":  [
+                                 "YH_RKMPX_V3 PLA (60C闃茬繕)"
+                             ],
+    "from":  "User",
+    "hot_plate_temp":  [
+                           "60"
+                       ],
+    "hot_plate_temp_initial_layer":  [
+                                         "65"
+                                     ],
+    "inherits":  "Generic PLA @System",
+    "is_custom_defined":  "0",
+    "name":  "YH_RKMPX_V3 PLA (60C闃茬繕)",
+    "nozzle_temperature":  [
+                               "225"
+                           ],
+    "nozzle_temperature_initial_layer":  [
+                                             "225"
+                                         ],
+    "textured_plate_temp":  [
+                                "60"
+                            ],
+    "textured_plate_temp_initial_layer":  [
+                                              "65"
+                                          ],
+    "version":  "2.4.0.9"
 }
