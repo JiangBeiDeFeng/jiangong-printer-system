@@ -383,6 +383,7 @@ async function refreshSysExtra() {
     const res = await fetch('/api/sys-extra', { cache: 'no-store' });
     if (res.ok) {
       state.sysExtra = await res.json();
+      updateTopBar();
     }
   } catch {}
 }
@@ -499,6 +500,18 @@ function updateTopBar() {
   const nzTgt = Math.round(p.nozzleTgt);
   const bdCur = Math.round(p.bedCur);
   const bdTgt = Math.round(p.bedTgt);
+
+  const mName = (state.sysExtra && state.sysExtra.machine_name) || 'YH_RKMPX_V3';
+  const mTag = document.getElementById('machine-tag');
+  if (mTag && mTag.textContent !== mName) {
+    mTag.textContent = mName;
+    document.title = `${mName} · 建工3D打印`;
+  }
+  const ipTag = document.getElementById('machine-ip-tag');
+  if (ipTag) {
+    const ipVal = (state.sysExtra && state.sysExtra.ip && state.sysExtra.ip !== '127.0.0.1') ? state.sysExtra.ip : '';
+    if (ipTag.textContent !== ipVal) ipTag.textContent = ipVal;
+  }
 
   document.getElementById('top-nozzle').innerHTML =
     `<span style="color:${nzTgt > 0 ? '#FF8A3D' : '#F8FAFC'}">${nzCur}°</span><span class="temp-pill-tgt">/${nzTgt}°</span>`;
@@ -2037,4 +2050,6 @@ if (window.location.hostname === 'localhost' || window.location.hostname === '12
 }
 updateTopBar();
 render(true);
+refreshSysExtra();
+setInterval(refreshSysExtra, 15000);
 connectWS();

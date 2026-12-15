@@ -54,12 +54,12 @@
         "5"
     ],
     "machine_start_gcode": "M140 S[bed_temperature_initial_layer_single]\nM104 S[nozzle_temperature_initial_layer]\nM190 S[bed_temperature_initial_layer_single]\nG28\nG1 Z5 F300\nM109 S[nozzle_temperature_initial_layer]\nG21\nG90\nM82\nG92 E0\nG1 X30 Y15 F3000\nG1 Z0.28 F300\nG1 X130 Y15 E12 F1200\nG92 E0",
-    "name": "YH_RKMPX_V3 (#3) 0.4 nozzle",
+    "name": "A01 建工打印机 0.4 nozzle",
     "nozzle_diameter": [
         "0.4"
     ],
-    "print_host": "192.168.137.229",
-    "print_host_webui": "http://192.168.137.229:8899",
+    "print_host": "192.168.137.230",
+    "print_host_webui": "http://192.168.137.230:8899",
     "printable_area": [
         "0x0",
         "500x0",
@@ -67,7 +67,7 @@
         "0x500"
     ],
     "printable_height": "500",
-    "printer_settings_id": "YH_RKMPX_V3 (#3) 0.4 nozzle",
+    "printer_settings_id": "A01 建工打印机 0.4 nozzle",
     "retraction_length": [
         "0.9"
     ],

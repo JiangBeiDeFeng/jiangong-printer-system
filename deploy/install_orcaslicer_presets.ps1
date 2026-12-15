@@ -25,15 +25,15 @@ $ip2 = "192.168.137.244"
 $ip3 = "192.168.137.229"
 
 Write-Host "当前默认打印机 IP：" -ForegroundColor Cyan
-Write-Host "  1 号机 (YH_RKMPX_V3 0.4 nozzle)      : $ip1"
-Write-Host "  2 号机 (YH_RKMPX_V3 (#2) 0.4 nozzle) : $ip2"
-Write-Host "  3 号机 (YH_RKMPX_V3 (#3) 0.4 nozzle) : $ip3"
+Write-Host "  A01 建工打印机 : $ip1"
+Write-Host "  A02 建工打印机 : $ip2"
+Write-Host "  A03 建工打印机 : $ip3"
 Write-Host ""
 $ans = Read-Host "是否需要修改上述 IP？（直接按回车保持默认；输入 y 修改）"
 if ($ans -match "^[yY]$") {
-    $v = Read-Host "请输入 1 号机 IP（回车保持 $ip1）"; if ($v.Trim()) { $ip1 = $v.Trim() }
-    $v = Read-Host "请输入 2 号机 IP（回车保持 $ip2）"; if ($v.Trim()) { $ip2 = $v.Trim() }
-    $v = Read-Host "请输入 3 号机 IP（回车保持 $ip3）"; if ($v.Trim()) { $ip3 = $v.Trim() }
+    $v = Read-Host "请输入 A01 机 IP（回车保持 $ip1）"; if ($v.Trim()) { $ip1 = $v.Trim() }
+    $v = Read-Host "请输入 A02 机 IP（回车保持 $ip2）"; if ($v.Trim()) { $ip2 = $v.Trim() }
+    $v = Read-Host "请输入 A03 机 IP（回车保持 $ip3）"; if ($v.Trim()) { $ip3 = $v.Trim() }
 }
 
 # 3. 确定要写入的所有 OrcaSlicer 用户配置目录（兼容 default 和登录后生成的 UUID 目录）
@@ -52,9 +52,9 @@ if (Test-Path $userRoot) {
 
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $ipMap = @{
-    "YH_RKMPX_V3 0.4 nozzle.json"      = $ip1
-    "YH_RKMPX_V3 (#2) 0.4 nozzle.json" = $ip2
-    "YH_RKMPX_V3 (#3) 0.4 nozzle.json" = $ip3
+    "A01 建工打印机 0.4 nozzle.json" = $ip1
+    "A02 建工打印机 0.4 nozzle.json" = $ip2
+    "A03 建工打印机 0.4 nozzle.json" = $ip3
 }
 
 # 4. 复制并写入机台、耗材、工艺预设
@@ -104,7 +104,7 @@ if (Test-Path $confPath) {
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host "  导入完成！打开 OrcaSlicer 后请在左侧选择以下三项：" -ForegroundColor Green
-Write-Host "    1) 打印机 : YH_RKMPX_V3 0.4 nozzle（1号机） / (#2) / (#3)"
-Write-Host "    2) 耗材丝 : YH_RKMPX_V3 PLA (60C防翘)"
-Write-Host "    3) 工  艺 : 0.20mm YH_RKMPX_V3 稳妥防翘"
+Write-Host "    1) 打印机 : A01 / A02 / A03 建工打印机 0.4 nozzle（与机台屏幕编号一致）"
+Write-Host "    2) 耗材丝 : 建工 PLA (200C防翘)"
+Write-Host "    3) 工  艺 : 0.20mm 建工稳妥防翘"
 Write-Host "============================================================" -ForegroundColor Cyan

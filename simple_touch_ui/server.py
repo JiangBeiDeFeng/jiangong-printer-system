@@ -33,6 +33,17 @@ def read_mode() -> str:
     return "simple"
 
 
+def read_machine_name() -> str:
+    name_file = BASE_DIR / "machine_name"
+    try:
+        n = name_file.read_text(encoding="utf-8").strip()
+        if n:
+            return n
+    except OSError:
+        pass
+    return "YH_RKMPX_V3"
+
+
 def write_mode(mode: str) -> None:
     MODE_FILE.write_text(mode + "\n", encoding="utf-8")
 
@@ -90,6 +101,7 @@ def get_sys_extra():
         "ip": ip,
         "ssid": ssid,
         "hostname": socket.gethostname(),
+        "machine_name": read_machine_name(),
         "mode": read_mode(),
         "auto_wifi": _WIFI_AUTOCONNECT_STATE,
     }

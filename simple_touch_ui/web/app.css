@@ -77,12 +77,21 @@ body.kiosk-touch, body.kiosk-touch * {
 
 .machine-tag {
   font-family: "Noto Sans Mono CJK SC", monospace;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  padding: 2px 12px;
+  border-radius: 8px;
+  background: rgba(249, 115, 22, 0.20);
+  color: #FF8A3D;
+  border: 1.5px solid rgba(249, 115, 22, 0.65);
+  white-space: nowrap;
+}
+
+.machine-ip-tag {
+  font-family: "Noto Sans Mono CJK SC", monospace;
   font-size: 13px;
-  padding: 3px 9px;
-  border-radius: 6px;
-  background: #1E2530;
   color: #94A3B8;
-  border: 1px solid #2D3748;
   white-space: nowrap;
 }
 

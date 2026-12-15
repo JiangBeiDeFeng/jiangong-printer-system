@@ -3,10 +3,10 @@
         "1"
     ],
     "compatible_printers": [
-        "YH_RKMPX_V3 0.4 nozzle",
-        "MyKlipper 0.4 nozzle",
-        "YH_RKMPX_V3 (#2) 0.4 nozzle",
-        "YH_RKMPX_V3 (#3) 0.4 nozzle"
+        "A01 建工打印机 0.4 nozzle",
+        "A02 建工打印机 0.4 nozzle",
+        "A03 建工打印机 0.4 nozzle",
+        "MyKlipper 0.4 nozzle"
     ],
     "cool_plate_temp": [
         "60"
@@ -30,7 +30,7 @@
         "1.24"
     ],
     "filament_settings_id": [
-        "YH_RKMPX_V3 PLA (60C防翘)"
+        "建工 PLA (200C防翘)"
     ],
     "from": "User",
     "hot_plate_temp": [
@@ -41,7 +41,7 @@
     ],
     "inherits": "Generic PLA @System",
     "is_custom_defined": "0",
-    "name": "YH_RKMPX_V3 PLA (60C防翘)",
+    "name": "建工 PLA (200C防翘)",
     "nozzle_temperature": [
         "200"
     ],
