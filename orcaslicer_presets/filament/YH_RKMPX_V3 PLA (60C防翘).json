@@ -8,17 +8,26 @@
         "YH_RKMPX_V3 (#2) 0.4 nozzle",
         "YH_RKMPX_V3 (#3) 0.4 nozzle"
     ],
+    "cool_plate_temp": [
+        "60"
+    ],
+    "cool_plate_temp_initial_layer": [
+        "65"
+    ],
+    "eng_plate_temp": [
+        "60"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "65"
+    ],
     "fan_max_speed": [
         "100"
     ],
     "fan_min_speed": [
         "85"
     ],
-    "overhang_fan_speed": [
-        "100"
-    ],
-    "slow_down_layer_time": [
-        "10"
+    "filament_density": [
+        "1.24"
     ],
     "filament_settings_id": [
         "YH_RKMPX_V3 PLA (60C防翘)"
@@ -38,6 +47,12 @@
     ],
     "nozzle_temperature_initial_layer": [
         "205"
+    ],
+    "overhang_fan_speed": [
+        "100"
+    ],
+    "slow_down_layer_time": [
+        "10"
     ],
     "textured_plate_temp": [
         "60"
