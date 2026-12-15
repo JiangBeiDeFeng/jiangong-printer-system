@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 建工打印机系统 - 第 8 轮实测校准与 500x500 全尺寸解锁补丁（Py3.9+ 兼容、幂等）
-1. 实测校准值：rotation_distance = 5.75, pressure_advance = 0.045
+1. 实测校准值（原视频复核）：rotation_distance = 5.28 (~108% of 5.68), pressure_advance = 0.040
 2. 安全温限：extruder max_temp = 300, heater_bed max_temp = 120
 3. 500x500 全尺寸网床与参考点：bed_mesh 40..460, bed_screws 50..450, resonance_tester/LEVEL_POINT center 250,250
 """
@@ -16,8 +16,8 @@ counts = {}
 
 def repl_ext(m):
     blk = m.group(0)
-    blk = re.sub(r"(?m)^rotation_distance:.*", "rotation_distance: 5.75     # calibrated from flow test plate (98.8% sweet spot, mirror top surface)", blk, count=1)
-    blk = re.sub(r"(?m)^pressure_advance:.*", "pressure_advance: 0.045     # calibrated from PA tower plate (crisp 90-deg corners)", blk, count=1)
+    blk = re.sub(r"(?m)^rotation_distance:.*", "rotation_distance: 5.28     # calibrated from HD flow test plate (108% block = fully fused smooth top, zero over-extrusion)", blk, count=1)
+    blk = re.sub(r"(?m)^pressure_advance:.*", "pressure_advance: 0.040     # calibrated from HD PA tower plate (block #3 = sharpest 90-deg corners)", blk, count=1)
     blk = re.sub(r"(?m)^max_temp:.*", "max_temp: 300               # safe ceiling for EPCOS 100K thermistor on all-metal hotend", blk, count=1)
     return blk
 txt, counts["extruder"] = re.subn(r"(?ms)^\[extruder\]\n.*?(?=^\[)", repl_ext, txt, count=1)
