@@ -59,7 +59,7 @@
         "0.4"
     ],
     "print_host": "192.168.137.230",
-    "print_host_webui": "http://192.168.137.230",
+    "print_host_webui": "http://192.168.137.230:8899",
     "printable_area": [
         "0x0",
         "500x0",
@@ -86,5 +86,6 @@
     ],
     "wipe_distance": [
         "1.5"
-    ]
+    ],
+    "curr_bed_type": "Textured PEI Plate"
 }
