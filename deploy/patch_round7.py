@@ -91,7 +91,7 @@ if "[skew_correction]" not in txt:
 # 5. Faster Z homing
 def repl_z(m):
     blk = m.group(0)
-    blk = re.sub(r"(?m)^homing_speed:.*", "homing_speed: 5             # = max_z_velocity, halves Z homing time", blk, count=1)
+    blk = re.sub(r"(?m)^homing_speed:.*", "homing_speed: 2             # proven factory-safe Z homing speed (zero stall on heavy bed)", blk, count=1)
     blk = re.sub(r"(?m)^second_homing_speed:.*", "second_homing_speed: 1.5    # slow re-touch keeps Z0 repeatable", blk, count=1)
     return blk
 txt, counts["stepper_z"] = re.subn(r"(?ms)^\[stepper_z\]\n.*?(?=^\[)", repl_z, txt, count=1)
