@@ -416,7 +416,8 @@ class TouchUIHandler(SimpleHTTPRequestHandler):
             headers["Content-Type"] = ct
         req = Request(url, data=body, headers=headers, method=method)
         try:
-            with urlopen(req, timeout=15) as resp:
+            proxy_timeout = 300 if "gcode/script" in target_path else 30
+            with urlopen(req, timeout=proxy_timeout) as resp:
                 data = resp.read()
                 self.send_response(resp.status)
                 self.send_header("Content-Type", resp.headers.get("Content-Type", "application/json"))
