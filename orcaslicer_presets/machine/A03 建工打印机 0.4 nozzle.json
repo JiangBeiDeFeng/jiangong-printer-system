@@ -87,5 +87,6 @@
     "wipe_distance": [
         "1.5"
     ],
-    "curr_bed_type": "Textured PEI Plate"
+    "curr_bed_type": "Textured PEI Plate",
+    "type": "machine"
 }

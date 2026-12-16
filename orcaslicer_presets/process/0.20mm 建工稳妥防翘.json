@@ -30,5 +30,6 @@
     "sparse_infill_speed": "100",
     "top_surface_speed": "60",
     "travel_speed": "150",
-    "version": "2.4.0.9"
+    "version": "2.4.0.9",
+    "type": "process"
 }

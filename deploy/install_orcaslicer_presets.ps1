@@ -75,22 +75,32 @@ foreach ($t in $targets) {
     Write-Host "[OK] 已导入预设到: $t" -ForegroundColor Green
 }
 
-# 5. 确保 OrcaSlicer.conf 中已启用基础机型 Custom / Generic Klipper Printer（否则首次安装的新电脑可能不显示）
+# 5. 确保 OrcaSlicer.conf 中已启用基础机型 Generic Klipper Printer 与 Generic PLA（兼容新装电脑）
 $confPath = Join-Path $orcaRoot "OrcaSlicer.conf"
 if (Test-Path $confPath) {
     try {
         $raw = [System.IO.File]::ReadAllText($confPath, [System.Text.Encoding]::UTF8)
-        if ($raw -notmatch '"Generic Klipper Printer"') {
-            # 若存在 "models": [ 则插入 Custom / Generic Klipper Printer
+        $patched = $raw
+        $changed = $false
+        if ($patched -notmatch '"Generic Klipper Printer"') {
             $klipperEntry = '{ "model": "Generic Klipper Printer", "nozzle_diameter": "0.4", "vendor": "Custom" }'
-            if ($raw -match '"models"\s*:\s*\[') {
-                $patched = [regex]::Replace($raw, '"models"\s*:\s*\[', "`"models`": [`n        $klipperEntry,", 1)
-                Copy-Item $confPath "$confPath.bak" -Force
-                [System.IO.File]::WriteAllText($confPath, $patched, $utf8NoBom)
-                Write-Host "[OK] 已自动启用基础 Klipper 机型（原配置已备份为 OrcaSlicer.conf.bak）" -ForegroundColor Green
+            if ($patched -match '"models"\s*:\s*\[') {
+                $patched = [regex]::Replace($patched, '"models"\s*:\s*\[', "`"models`": [`n        $klipperEntry,", 1)
+                $changed = $true
             }
+        }
+        if ($patched -notmatch '"Generic PLA @System"') {
+            if ($patched -match '"filaments"\s*:\s*\[') {
+                $patched = [regex]::Replace($patched, '"filaments"\s*:\s*\[', "`"filaments`": [`n        `"Generic PLA @System`",", 1)
+                $changed = $true
+            }
+        }
+        if ($changed) {
+            Copy-Item $confPath "$confPath.bak" -Force
+            [System.IO.File]::WriteAllText($confPath, $patched, $utf8NoBom)
+            Write-Host "[OK] 已自动启用基础 Klipper 机型与通用 PLA（原配置已备份为 OrcaSlicer.conf.bak）" -ForegroundColor Green
         } else {
-            Write-Host "[OK] 检测到基础 Klipper 机型已启用" -ForegroundColor Green
+            Write-Host "[OK] 检测到基础 Klipper 机型与耗材库已启用" -ForegroundColor Green
         }
     } catch {
         Write-Host "[提示] 未能自动修改 OrcaSlicer.conf，如打开后看不到预设，请在「选择打印机」里勾选 Custom -> Generic Klipper Printer (0.4)" -ForegroundColor Yellow
